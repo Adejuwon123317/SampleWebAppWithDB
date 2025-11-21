@@ -11,18 +11,40 @@ namespace SampleWebAppWithDB.Controllers
         {
             _context = context;
         }
-        public IActionResult Index()
+        //index(Get) 
+        public async Task<IActionResult> Index( string searchTerm, int? minAge, int? maxAge)
         {
-            var studentslist = _context.Students.ToList();
-            var students = studentslist.Select(x => new Models.Student
+            var query = _context.Students.AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(searchTerm))
             {
-                 FirstName = x.FirstName,
-                 LastName = x.LastName,
-                 Id = x.Id,
-                 Age = DateTime.Now.Year - x.DOB.Year,
-            }).ToList();
-            return View(students);
-        }
+                searchTerm = searchTerm.ToLower();
+                query = query.Where(s =>
+                    s.FirstName.ToLower().Contains(searchTerm) ||
+                    s.LastName.ToLower().Contains(searchTerm));
+            }
+
+            var year1 = DateTime.Now.Year - (minAge ?? 0); 
+            var year2 = DateTime.Now.Year - (maxAge ?? 0);
+
+            if (minAge.HasValue)
+                query = query.Where(s => s.DOB >= new DateTime(year1, 1, 1));
+
+            if (maxAge.HasValue)
+                query = query.Where(s => s.DOB <= new DateTime (year2,1,1));
+
+            ViewBag.SearchTerm = searchTerm;
+            ViewBag.MinAge = minAge;
+            ViewBag.MaxAge = maxAge;
+
+            return View(await query.Select(X => new Models.Student
+            {
+                FirstName = X.FirstName,
+                LastName = X.LastName,
+                Age = DateTime.Now.Year - X.DOB.Year,
+                Id = X.Id
+            }).ToListAsync());
+       }
         //create(get)
         public IActionResult Create()
         {
@@ -40,7 +62,7 @@ namespace SampleWebAppWithDB.Controllers
             {
                 FirstName = student.FirstName,
                 LastName = student.LastName,
-                DOB = new DateTime(DateTime.Now.Year - student.Age,1,1),
+                DOB = new DateTime(DateTime.Now.Year - student.Age, 1, 1),
                 EmailAddress = string.Empty,
                 HomeAddress = string.Empty,
 
@@ -49,7 +71,8 @@ namespace SampleWebAppWithDB.Controllers
             _context.SaveChanges();
             return RedirectToAction("Index");
         }
-        public IActionResult Edit(int? id) 
+        //Edit(Get)
+        public IActionResult Edit(int? id)
         {
             if (id == null)
             {
@@ -62,17 +85,18 @@ namespace SampleWebAppWithDB.Controllers
             }
             var studentModel = new Models.Student
             {
-                FirstName=student.FirstName,
-                LastName=student.LastName,
+                FirstName = student.FirstName,
+                LastName = student.LastName,
                 Age = DateTime.Now.Year - student.DOB.Year,
                 Id = student.Id,
             };
             return View(studentModel);
         }
+        //Edit(Post)
         [HttpPost]
         public IActionResult Edit(int id, Models.Student student)
         {
-            if (id != student.Id) 
+            if (id != student.Id)
             {
                 return NotFound();
             }
@@ -80,6 +104,7 @@ namespace SampleWebAppWithDB.Controllers
             {
                 try
                 {
+                    //map Model to Entity & update
                     _context.Update(new Entities.Student
                     {
                         FirstName = student.FirstName,
@@ -89,8 +114,10 @@ namespace SampleWebAppWithDB.Controllers
                         HomeAddress = string.Empty,
                         Id = student.Id
                     });
+                    //Save to DB
+                    _context.SaveChanges();
                 }
-                catch (DbUpdateConcurrencyException) 
+                catch (DbUpdateConcurrencyException)
                 {
                     if (!_context.Students.Any(x => x.Id == student.Id))
                     {
@@ -105,6 +132,40 @@ namespace SampleWebAppWithDB.Controllers
                 return RedirectToAction(nameof(Index));
             }
             return View(student);
+        }
+        //Delete(Get)
+        public IActionResult Delete(int? id)
+        {
+            if (id == null)
+            {
+                return NotFound();
+            }
+            var student = _context.Students.Find(id);
+            if (student == null)
+            {
+                return NotFound();
+            }
+            var studentModel = new Models.Student
+            {
+                FirstName = student.FirstName,
+                LastName = student.LastName,
+                Age = DateTime.Now.Year - student.DOB.Year,
+                Id = student.Id,
+            };
+            return View(studentModel);
+        }
+        //Delete(Post)
+        [HttpPost, ActionName("Delete")]
+        public IActionResult DeleteConfirmed(int id)
+        {
+            var student = _context.Students.Find(id);
+            if (student == null)
+            {
+                return NotFound();
+            }
+            _context.Students.Remove(student);
+            _context.SaveChanges();
+            return RedirectToAction(nameof(Index));
         }
     }
 }
