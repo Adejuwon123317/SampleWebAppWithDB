@@ -12,7 +12,7 @@ namespace SampleWebAppWithDB.Controllers
             _context = context;
         }
         //index(Get) 
-        public async Task<IActionResult> Index( string searchTerm, int? minAge, int? maxAge)
+        public async Task<IActionResult> Index(string searchTerm, int? minAge, int? maxAge)
         {
             var query = _context.Students.AsQueryable();
 
@@ -24,14 +24,14 @@ namespace SampleWebAppWithDB.Controllers
                     s.LastName.ToLower().Contains(searchTerm));
             }
 
-            var year1 = DateTime.Now.Year - (minAge ?? 0); 
+            var year1 = DateTime.Now.Year - (minAge ?? 0);
             var year2 = DateTime.Now.Year - (maxAge ?? 0);
 
             if (minAge.HasValue)
                 query = query.Where(s => s.DOB >= new DateTime(year1, 1, 1));
 
             if (maxAge.HasValue)
-                query = query.Where(s => s.DOB <= new DateTime (year2,1,1));
+                query = query.Where(s => s.DOB <= new DateTime(year2, 1, 1));
 
             ViewBag.SearchTerm = searchTerm;
             ViewBag.MinAge = minAge;
@@ -44,7 +44,7 @@ namespace SampleWebAppWithDB.Controllers
                 Age = DateTime.Now.Year - X.DOB.Year,
                 Id = X.Id
             }).ToListAsync());
-       }
+        }
         //create(get)
         public IActionResult Create()
         {
