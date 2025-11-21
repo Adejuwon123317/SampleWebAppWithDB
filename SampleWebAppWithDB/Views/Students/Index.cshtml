@@ -1,0 +1,65 @@
+﻿@model List<SampleWebAppWithDB.Models.Student>
+
+
+<h2>Students</h2>
+<form method="get" asp-action="index">
+    <div class="row mb-3">
+        <div class="col-md-3">
+            <input type="text" name="searchTerm" value="@ViewBag.SearchTerm" class="form-control" placeholder="Search by name..." />
+        </div>
+        <div class="col-md-2">
+            <input type="number" name="minAge" value="@ViewBag.MinAge" class="form-control" placeholder="Min Age" />
+        </div>
+        <div class="col-md-2">
+            <input type="number" name="maxAge" value="@ViewBag.MaxAge" class="form-control" placeholder="Max Age" />
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-primary">Search / Filter</button>
+            <a href="@Url.Action("Index")" class="btn btn-secondary">Reset</a>
+        </div>
+    </div>
+</form>
+<p>
+    <a class="btn btn-primary" href="@Url.Action("Create")" >create new student </a>
+</p>
+@if (Model.Count == 0)
+{
+    <p>
+        <em>
+            No students found matching your search
+        </em>
+    </p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>First Name</th>
+                <th></th>
+                <th>Last Name</th>
+                <th>Age</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var student in Model)
+            {
+                <tr>
+                    <td>@student.Id</td>
+                    <td>@student.FirstName
+                    <td>
+                    <td>@student.LastName</td>
+                    <td>@student.Age</td>
+                    <td>
+                        <a href="@Url.Action("Edit", new { id = student.Id })">EDIT</a>
+                        |
+                        <a href="@Url.Action("Delete", new { id = student.Id })">DELETE</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+}
