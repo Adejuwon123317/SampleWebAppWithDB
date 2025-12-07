@@ -1,0 +1,21 @@
+﻿@model Department
+
+<h2>Edit student</h2>
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="Id" />
+    <div class="form-group">
+        <label asp-for="Name">
+
+        </label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger">
+
+        </span>
+    </div>
+    <button type="submit" class="btn btn-success">
+        save changes
+    </button>
+
+</form>
+<br />
+<a href="@Url.Action("Index")">Back to departments list</a>

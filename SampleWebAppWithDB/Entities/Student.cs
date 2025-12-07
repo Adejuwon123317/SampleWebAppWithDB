@@ -10,5 +10,7 @@ namespace SampleWebAppWithDB.Entities
         public DateTime DOB { get; set; }
         public string EmailAddress { get; set; }= string.Empty;
         public string HomeAddress { get; set; }=string.Empty;
+        public int DepartmentId { get; set; }
+        public Department? Department { get; set; }
     }
 }
